@@ -158,6 +158,7 @@ class QuickLauncherActivity : LocalizedComponentActivity() {
         autoStartSingle = SettingsManager.getQuickLauncherAutoStartSingle(this)
         limitResults = SettingsManager.getQuickLauncherLimitResults(this)
         widthPercent = SettingsManager.getQuickLauncherWidthPercent(this)
+        val cornerRadiusDp = SettingsManager.getQuickLauncherCornerRadiusDp(this)
         pillMode = SettingsManager.getQuickLauncherPillMode(this)
         respectKeyboardLayout = SettingsManager.getQuickLauncherRespectKeyboardLayout(this)
         typoTolerantRanking = SettingsManager.getQuickLauncherTypoTolerantRanking(this)
@@ -191,6 +192,7 @@ class QuickLauncherActivity : LocalizedComponentActivity() {
                         loadingApps = loadingApps,
                         limitResults = limitResults,
                         widthPercent = widthPercent,
+                        cornerRadiusDp = cornerRadiusDp,
                         pillMode = pillMode,
                         customizations = commandCustomizations,
                         customizationRevision = commandCustomizationRevision,
@@ -894,6 +896,16 @@ class QuickLauncherActivity : LocalizedComponentActivity() {
     }
 }
 
+internal fun quickLauncherPanelShape(cornerRadiusDp: Int, isCollapsedPill: Boolean): RoundedCornerShape {
+    // Scale the collapsed pill from its original radius so both modes keep their default appearance.
+    val radius = if (isCollapsedPill) {
+        28.dp * (cornerRadiusDp.toFloat() / SettingsManager.DEFAULT_QUICK_LAUNCHER_CORNER_RADIUS_DP)
+    } else {
+        cornerRadiusDp.dp
+    }
+    return RoundedCornerShape(radius)
+}
+
 @Composable
 private fun QuickLauncherSheet(
     query: String,
@@ -903,6 +915,7 @@ private fun QuickLauncherSheet(
     loadingApps: Boolean,
     limitResults: Boolean,
     widthPercent: Int,
+    cornerRadiusDp: Int,
     pillMode: Boolean,
     customizations: Map<String, SettingsManager.QuickLauncherCommandCustomization>,
     customizationRevision: Int,
@@ -936,6 +949,7 @@ private fun QuickLauncherSheet(
         }
     }
     val isCollapsedPill = pillMode && query.isBlank()
+    val panelShape = quickLauncherPanelShape(cornerRadiusDp, isCollapsedPill)
     val widthFraction = if (isCollapsedPill) 0.72f else widthPercent.coerceIn(50, 100) / 100f
     val entries = remember(commands, query, customizations, customizationRevision) {
         if (query.isNotBlank()) {
@@ -981,7 +995,7 @@ private fun QuickLauncherSheet(
             modifier = Modifier
                 .fillMaxWidth(widthFraction)
                 .heightIn(max = maxSheetHeight),
-            shape = if (isCollapsedPill) RoundedCornerShape(28.dp) else MaterialTheme.shapes.large,
+            shape = panelShape,
             color = if (isCollapsedPill) Color.Transparent else MaterialTheme.colorScheme.surface,
             tonalElevation = 0.dp,
             shadowElevation = 0.dp
@@ -1014,7 +1028,7 @@ private fun QuickLauncherSheet(
                 Surface(
                     color = MaterialTheme.colorScheme.surfaceVariant,
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    shape = RoundedCornerShape(28.dp),
+                    shape = if (isCollapsedPill) panelShape else RoundedCornerShape(28.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .onPreviewKeyEvent { composeEvent ->

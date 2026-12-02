@@ -56,6 +56,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.size
@@ -70,6 +72,7 @@ import rocks.pkb.plektra.commands.CommandIcon
 import rocks.pkb.plektra.commands.CommandSourceId
 import rocks.pkb.plektra.commands.CommandSurface
 import rocks.pkb.plektra.commands.CommandTarget
+import kotlin.math.roundToInt
 
 /**
  * Customization settings screen.
@@ -115,6 +118,9 @@ fun CustomizationSettingsScreen(
     }
     var quickLauncherWidthPercent by remember {
         mutableStateOf(SettingsManager.getQuickLauncherWidthPercent(context))
+    }
+    var quickLauncherCornerRadiusDp by remember {
+        mutableIntStateOf(SettingsManager.getQuickLauncherCornerRadiusDp(context))
     }
     var quickLauncherPillMode by remember {
         mutableStateOf(SettingsManager.getQuickLauncherPillMode(context))
@@ -193,6 +199,9 @@ fun CustomizationSettingsScreen(
                 }
                 "quick_launcher_width_percent" -> {
                     quickLauncherWidthPercent = SettingsManager.getQuickLauncherWidthPercent(context)
+                }
+                SettingsManager.KEY_QUICK_LAUNCHER_CORNER_RADIUS_DP -> {
+                    quickLauncherCornerRadiusDp = SettingsManager.getQuickLauncherCornerRadiusDp(context)
                 }
                 "quick_launcher_pill_mode" -> {
                     quickLauncherPillMode = SettingsManager.getQuickLauncherPillMode(context)
@@ -530,6 +539,11 @@ fun CustomizationSettingsScreen(
                     onQuickLauncherWidthPercentChanged = { percent ->
                         quickLauncherWidthPercent = percent
                         SettingsManager.setQuickLauncherWidthPercent(context, percent)
+                    },
+                    quickLauncherCornerRadiusDp = quickLauncherCornerRadiusDp,
+                    onQuickLauncherCornerRadiusChanged = { radiusDp ->
+                        quickLauncherCornerRadiusDp = radiusDp
+                        SettingsManager.setQuickLauncherCornerRadiusDp(context, radiusDp)
                     },
                     quickLauncherPillMode = quickLauncherPillMode,
                     onQuickLauncherPillModeChanged = { enabled ->
@@ -1591,6 +1605,8 @@ private fun StarterLauncherCosmeticScreen(
     onBack: () -> Unit,
     quickLauncherWidthPercent: Int,
     onQuickLauncherWidthPercentChanged: (Int) -> Unit,
+    quickLauncherCornerRadiusDp: Int,
+    onQuickLauncherCornerRadiusChanged: (Int) -> Unit,
     quickLauncherPillMode: Boolean,
     onQuickLauncherPillModeChanged: (Boolean) -> Unit,
     quickLauncherHighlightFavorites: Boolean,
@@ -1637,6 +1653,36 @@ private fun StarterLauncherCosmeticScreen(
                     value = quickLauncherWidthPercent.toFloat(),
                     onValueChange = { onQuickLauncherWidthPercentChanged(it.toInt()) },
                     valueRange = 50f..100f,
+                    steps = 9
+                )
+            }
+        }
+        Surface(
+            modifier = Modifier.fillMaxWidth().settingRow("quick_launcher.corner_radius"),
+            tonalElevation = 1.dp,
+            shape = MaterialTheme.shapes.medium
+        ) {
+            Column(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                val title = stringResource(R.string.quick_launcher_corner_radius_title)
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Medium
+                )
+                Text(
+                    text = stringResource(R.string.quick_launcher_corner_radius_value, quickLauncherCornerRadiusDp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Slider(
+                    modifier = Modifier.semantics { contentDescription = title },
+                    value = quickLauncherCornerRadiusDp.toFloat(),
+                    onValueChange = { onQuickLauncherCornerRadiusChanged(it.roundToInt()) },
+                    valueRange = SettingsManager.QUICK_LAUNCHER_CORNER_RADIUS_MIN_DP.toFloat()..
+                        SettingsManager.QUICK_LAUNCHER_CORNER_RADIUS_MAX_DP.toFloat(),
                     steps = 9
                 )
             }
