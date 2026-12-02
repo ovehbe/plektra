@@ -3842,6 +3842,7 @@ object SettingsManager {
     private const val KEY_QUICK_LAUNCHER_RESPECT_KEYBOARD_LAYOUT = "quick_launcher_respect_keyboard_layout"
     private const val KEY_QUICK_LAUNCHER_TYPO_TOLERANT_RANKING = "quick_launcher_typo_tolerant_ranking"
     private const val KEY_QUICK_LAUNCHER_WIDTH_PERCENT = "quick_launcher_width_percent"
+    internal const val KEY_QUICK_LAUNCHER_CORNER_RADIUS_DP = "quick_launcher_corner_radius_dp"
     private const val KEY_QUICK_LAUNCHER_PILL_MODE = "quick_launcher_pill_mode"
     private const val KEY_QUICK_LAUNCHER_BEHAVIOR = "quick_launcher_behavior"
     private const val KEY_QUICK_LAUNCHER_ANIMATION_DURATION_MS = "quick_launcher_animation_duration_ms"
@@ -3862,6 +3863,9 @@ object SettingsManager {
     private const val DEFAULT_QUICK_LAUNCHER_RESPECT_KEYBOARD_LAYOUT = true
     private const val DEFAULT_QUICK_LAUNCHER_TYPO_TOLERANT_RANKING = true
     private const val DEFAULT_QUICK_LAUNCHER_WIDTH_PERCENT = 100
+    // The expanded panel previously used Material 3's default large shape.
+    internal const val DEFAULT_QUICK_LAUNCHER_CORNER_RADIUS_DP = 16
+    internal val QUICK_LAUNCHER_CORNER_RADIUS_RANGE_DP = 0..32
     private const val DEFAULT_QUICK_LAUNCHER_PILL_MODE = false
     private const val DEFAULT_QUICK_LAUNCHER_ANIMATION_DURATION_MS = 120
     const val QUICK_LAUNCHER_DYNAMIC_FAVORITE_COLOR = Int.MIN_VALUE
@@ -4486,6 +4490,16 @@ object SettingsManager {
     fun setQuickLauncherWidthPercent(context: Context, percent: Int) {
         getPreferences(context).edit()
             .putInt(KEY_QUICK_LAUNCHER_WIDTH_PERCENT, percent.coerceIn(50, 100))
+            .apply()
+    }
+
+    fun getQuickLauncherCornerRadiusDp(context: Context): Int = getPreferences(context)
+        .getInt(KEY_QUICK_LAUNCHER_CORNER_RADIUS_DP, DEFAULT_QUICK_LAUNCHER_CORNER_RADIUS_DP)
+        .coerceIn(QUICK_LAUNCHER_CORNER_RADIUS_RANGE_DP)
+
+    fun setQuickLauncherCornerRadiusDp(context: Context, radiusDp: Int) {
+        getPreferences(context).edit()
+            .putInt(KEY_QUICK_LAUNCHER_CORNER_RADIUS_DP, radiusDp.coerceIn(QUICK_LAUNCHER_CORNER_RADIUS_RANGE_DP))
             .apply()
     }
 

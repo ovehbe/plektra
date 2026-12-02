@@ -70,6 +70,7 @@ import rocks.pkb.plektra.commands.CommandIcon
 import rocks.pkb.plektra.commands.CommandSourceId
 import rocks.pkb.plektra.commands.CommandSurface
 import rocks.pkb.plektra.commands.CommandTarget
+import kotlin.math.roundToInt
 
 /**
  * Customization settings screen.
@@ -115,6 +116,9 @@ fun CustomizationSettingsScreen(
     }
     var quickLauncherWidthPercent by remember {
         mutableStateOf(SettingsManager.getQuickLauncherWidthPercent(context))
+    }
+    var quickLauncherCornerRadiusDp by remember {
+        mutableIntStateOf(SettingsManager.getQuickLauncherCornerRadiusDp(context))
     }
     var quickLauncherPillMode by remember {
         mutableStateOf(SettingsManager.getQuickLauncherPillMode(context))
@@ -193,6 +197,9 @@ fun CustomizationSettingsScreen(
                 }
                 "quick_launcher_width_percent" -> {
                     quickLauncherWidthPercent = SettingsManager.getQuickLauncherWidthPercent(context)
+                }
+                SettingsManager.KEY_QUICK_LAUNCHER_CORNER_RADIUS_DP -> {
+                    quickLauncherCornerRadiusDp = SettingsManager.getQuickLauncherCornerRadiusDp(context)
                 }
                 "quick_launcher_pill_mode" -> {
                     quickLauncherPillMode = SettingsManager.getQuickLauncherPillMode(context)
@@ -530,6 +537,11 @@ fun CustomizationSettingsScreen(
                     onQuickLauncherWidthPercentChanged = { percent ->
                         quickLauncherWidthPercent = percent
                         SettingsManager.setQuickLauncherWidthPercent(context, percent)
+                    },
+                    quickLauncherCornerRadiusDp = quickLauncherCornerRadiusDp,
+                    onQuickLauncherCornerRadiusDpChanged = { radiusDp ->
+                        quickLauncherCornerRadiusDp = radiusDp
+                        SettingsManager.setQuickLauncherCornerRadiusDp(context, radiusDp)
                     },
                     quickLauncherPillMode = quickLauncherPillMode,
                     onQuickLauncherPillModeChanged = { enabled ->
@@ -1591,6 +1603,8 @@ private fun StarterLauncherCosmeticScreen(
     onBack: () -> Unit,
     quickLauncherWidthPercent: Int,
     onQuickLauncherWidthPercentChanged: (Int) -> Unit,
+    quickLauncherCornerRadiusDp: Int,
+    onQuickLauncherCornerRadiusDpChanged: (Int) -> Unit,
     quickLauncherPillMode: Boolean,
     onQuickLauncherPillModeChanged: (Boolean) -> Unit,
     quickLauncherHighlightFavorites: Boolean,
@@ -1614,33 +1628,24 @@ private fun StarterLauncherCosmeticScreen(
         title = stringResource(R.string.quick_launcher_cosmetic_title),
         onBack = onBack
     ) {
-        Surface(
+        QuickLauncherAppearanceSlider(
             modifier = Modifier.fillMaxWidth().settingRow("quick_launcher.width"),
-            tonalElevation = 1.dp,
-            shape = MaterialTheme.shapes.medium
-        ) {
-            Column(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.quick_launcher_width_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Medium
-                )
-                Text(
-                    text = stringResource(R.string.quick_launcher_width_value, quickLauncherWidthPercent),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Slider(
-                    value = quickLauncherWidthPercent.toFloat(),
-                    onValueChange = { onQuickLauncherWidthPercentChanged(it.toInt()) },
-                    valueRange = 50f..100f,
-                    steps = 9
-                )
-            }
-        }
+            title = stringResource(R.string.quick_launcher_width_title),
+            valueText = stringResource(R.string.quick_launcher_width_value, quickLauncherWidthPercent),
+            value = quickLauncherWidthPercent,
+            range = 50..100,
+            steps = 9,
+            onValueChanged = onQuickLauncherWidthPercentChanged
+        )
+        QuickLauncherAppearanceSlider(
+            modifier = Modifier.fillMaxWidth().settingRow("quick_launcher.corner_radius"),
+            title = stringResource(R.string.quick_launcher_corner_radius_title),
+            valueText = stringResource(R.string.quick_launcher_corner_radius_value, quickLauncherCornerRadiusDp),
+            value = quickLauncherCornerRadiusDp,
+            range = SettingsManager.QUICK_LAUNCHER_CORNER_RADIUS_RANGE_DP,
+            steps = 7,
+            onValueChanged = onQuickLauncherCornerRadiusDpChanged
+        )
         LauncherShortcutTriggerRow(
             icon = { SettingsRowKeyboardIcon() },
             linkId = "quick_launcher.pill_mode",
@@ -1667,6 +1672,33 @@ private fun StarterLauncherCosmeticScreen(
             visibility = commandSourceVisibility,
             onVisibilityChanged = onCommandSourceVisibilityChanged
         )
+    }
+}
+
+@Composable
+private fun QuickLauncherAppearanceSlider(
+    modifier: Modifier,
+    title: String,
+    valueText: String,
+    value: Int,
+    range: IntRange,
+    steps: Int,
+    onValueChanged: (Int) -> Unit
+) {
+    Surface(modifier = modifier, tonalElevation = 1.dp, shape = MaterialTheme.shapes.medium) {
+        Column(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+            Text(valueText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Slider(
+                value = value.toFloat(),
+                onValueChange = { onValueChanged(it.roundToInt()) },
+                valueRange = range.first.toFloat()..range.last.toFloat(),
+                steps = steps
+            )
+        }
     }
 }
 
